@@ -17,7 +17,7 @@ export default function Track() {
     } catch { setMsg("Tracking is unavailable. Try again."); }
   }
   return (
-    <main className="mx-auto max-w-md space-y-3 p-6">
+    <main className="mx-auto max-w-md space-y-3 p-4 sm:p-6">
       <h1 className="text-2xl font-semibold">Track your order</h1>
       <form onSubmit={find} className="space-y-3">
         <input required placeholder="Order number, e.g. TR-10025" value={number} onChange={(e) => setNumber(e.target.value)} />

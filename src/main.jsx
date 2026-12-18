@@ -80,7 +80,7 @@ function App() {
         <>
           <header className="bg-ink px-5 py-10 text-white">
             <div className="mx-auto max-w-5xl">
-              <nav className="flex gap-4"><p className="flex-1 font-semibold text-gold">Tasty Restaurant</p><a href="#menu">Menu</a><a href="#track">Track</a><a href="#contact">Contact</a></nav>
+              <nav className="flex flex-wrap items-center gap-x-4 gap-y-2"><p className="w-full font-semibold text-gold sm:w-auto sm:flex-1">Tasty Restaurant</p><a href="#menu">Menu</a><a href="#track">Track</a><a href="#contact">Contact</a></nav>
               <h1 className="my-3 max-w-lg text-4xl font-semibold">Dinner is one message away.</h1>
               <a href="#menu" className="inline-block rounded-full bg-gold px-6 py-3 font-semibold text-ink">Order now</a>
             </div>
@@ -97,7 +97,7 @@ function App() {
       )}
       {detail && (
         <div role="dialog" aria-modal="true" aria-label={detail.name} className="fixed inset-0 z-10 flex items-end justify-center bg-black/60 sm:items-center">
-          <div className="max-h-full w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6">
+          <div className="max-h-[90dvh] w-full max-w-md overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-5 sm:max-h-[85dvh] sm:p-6">
             <button className="float-right underline" onClick={() => setDetail(null)}>Close</button>
             {detail.image_url ? <img src={detail.image_url} alt={detail.name} className="mt-8 w-full rounded-2xl" /> : <p className="text-8xl">{icons[detail.categories.name]}</p>}
             <h2 className="text-2xl font-semibold">{detail.name}</h2>
@@ -121,14 +121,14 @@ function App() {
           {!menu && !error && <p className="animate-pulse text-muted">Loading menu…</p>}
           <div className="grid gap-4 sm:grid-cols-2">
             {(menu || []).filter((p) => cat === "All" || p.categories.name === cat).map((p) => (
-              <article key={p.slug} className="overflow-hidden rounded-2xl bg-white">
+              <article key={p.slug} className="min-w-0 overflow-hidden rounded-2xl bg-white">
                 <div className="grid h-36 place-items-center bg-neutral-200 text-6xl">
                   {p.image_url ? <img src={p.image_url} alt={p.name} className="h-36 w-full object-cover" /> : icons[p.categories.name]}
                 </div>
                 <div className="p-4">
                   <h2><button className="font-semibold underline" onClick={() => { setDetail(p); setQty(1); }}>{p.name}</button></h2>
                   <p className="text-sm text-muted">{p.description}</p>
-                  <div className="mt-3 flex items-center justify-between">
+                  <div className="mt-3 flex items-center justify-between gap-3">
                     <b>{tzs(p.price)}</b>
                     <button className={btn} onClick={() => add(p.slug, 1)}>Add to cart</button>
                   </div>
@@ -142,7 +142,7 @@ function App() {
           {!lines.length && <p className="text-muted">Your cart is empty. Add a dish to start.</p>}
           {lines.map((p) => (
             <div key={p.slug} className="mb-2 flex items-center gap-3">
-              <span className="flex-1">{p.name}</span>
+              <span className="min-w-0 flex-1 break-words">{p.name}</span>
               <button aria-label={`Remove one ${p.name}`} className="h-9 w-9 rounded-full border" onClick={() => add(p.slug, -1)}>−</button>
               <b>{cart[p.slug]}</b>
               <button aria-label={`Add one ${p.name}`} className="h-9 w-9 rounded-full border" onClick={() => add(p.slug, 1)}>+</button>

@@ -50,7 +50,7 @@ export default function Admin() {
   );
   const count = (s) => data.orders.filter((o) => o.order_status === s).length;
   return (
-    <main className="mx-auto max-w-4xl space-y-3 p-4">
+    <main className="mx-auto max-w-4xl space-y-3 p-3 sm:p-4">
       <nav className="flex flex-wrap gap-2">
         {["Overview", "Orders", "Menu", "Support"].map((t) => <button key={t} onClick={() => setTab(t)} className={`rounded-full border px-4 py-2 ${tab === t ? "bg-ink text-white" : "bg-white"}`}>{t}</button>)}
         <button onClick={refresh} className="underline">Refresh</button>
@@ -58,11 +58,11 @@ export default function Admin() {
       </nav>
       <p className="text-red-600">{msg}</p>
       {!data ? <p>Loading…</p> : tab === "Overview" ? (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {[["Total orders", data.orders.length], ["Pending", count("pending")], ["Confirmed", count("confirmed")], ["Completed", count("completed")],
             ["Demo revenue (not real money)", tzs(data.orders.filter((o) => o.order_status !== "cancelled").reduce((s, o) => s + Number(o.total), 0))]]
             .map(([k, v]) => <div key={k} className="rounded-2xl bg-white p-4"><p className="text-muted">{k}</p><b className="text-2xl">{v}</b></div>)}
-          <p className="col-span-2 text-sm text-muted">Based on the latest 200 orders.</p>
+          <p className="text-sm text-muted sm:col-span-2">Based on the latest 200 orders.</p>
         </div>
       ) : tab === "Orders" ? data.orders.map((o) => (
         <div key={o.id} className="rounded-2xl bg-white p-4">
