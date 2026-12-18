@@ -11,6 +11,7 @@ const tzs = (n) => `TZS ${Number(n).toLocaleString("en-US")}`;
 const icons = { Burgers: "🍔", Pizza: "🍕", Chicken: "🍗", "Main Dishes": "🍛", Drinks: "🥤" };
 const btn = "rounded-full bg-ink px-5 py-3 font-semibold text-white disabled:opacity-40";
 const session = new URLSearchParams(location.search).get("session");
+const isOrderPage = Boolean(session);
 
 function load() { try { return JSON.parse(localStorage.getItem("cart")) || {}; } catch { return {}; } }
 
@@ -68,21 +69,32 @@ function App() {
   const set = (k) => ({ value: form[k], onChange: (e) => setForm({ ...form, [k]: e.target.value }) });
   return (
     <>
-      <header className="bg-ink px-5 py-10 text-white">
-        <div className="mx-auto max-w-5xl">
-          <nav className="flex gap-4"><p className="flex-1 font-semibold text-gold">Tasty Restaurant</p><a href="#menu">Menu</a><a href="#track">Track</a><a href="#contact">Contact</a></nav>
-          <h1 className="my-3 max-w-lg text-4xl font-semibold">Dinner is one message away.</h1>
-          <a href="#menu" className="inline-block rounded-full bg-gold px-6 py-3 font-semibold text-ink">Order now</a>
-        </div>
-      </header>
-      <section className="mx-auto max-w-5xl p-5">
-        <p className="mb-6">Fresh Tanzanian favourites and classics, ordered straight from WhatsApp.</p>
-        <h2 className="mb-2 text-xl font-semibold">Featured meals</h2>
-        <div className="flex gap-3 overflow-x-auto">
-          {(menu || []).filter((p) => p.is_featured).map((p) => <button key={p.slug} className="min-w-[10rem] rounded-2xl bg-white p-4 text-left" onClick={() => { setDetail(p); setQty(1); }}><span className="text-4xl">{icons[p.categories.name]}</span><br />{p.name}<br /><b>{tzs(p.price)}</b></button>)}
-        </div>
-        <p className="mt-4 rounded-2xl bg-gold/20 p-4">Sample offer: ask about our weekend family platter.</p>
-      </section>
+      {isOrderPage ? (
+        <header className="bg-ink px-5 py-6 text-white">
+          <div className="mx-auto max-w-5xl">
+            <p className="font-semibold text-gold">Tasty Restaurant</p>
+            <h1 className="mt-2 text-3xl font-semibold">Order food</h1>
+          </div>
+        </header>
+      ) : (
+        <>
+          <header className="bg-ink px-5 py-10 text-white">
+            <div className="mx-auto max-w-5xl">
+              <nav className="flex gap-4"><p className="flex-1 font-semibold text-gold">Tasty Restaurant</p><a href="#menu">Menu</a><a href="#track">Track</a><a href="#contact">Contact</a></nav>
+              <h1 className="my-3 max-w-lg text-4xl font-semibold">Dinner is one message away.</h1>
+              <a href="#menu" className="inline-block rounded-full bg-gold px-6 py-3 font-semibold text-ink">Order now</a>
+            </div>
+          </header>
+          <section className="mx-auto max-w-5xl p-5">
+            <p className="mb-6">Fresh Tanzanian favourites and classics, ordered straight from WhatsApp.</p>
+            <h2 className="mb-2 text-xl font-semibold">Featured meals</h2>
+            <div className="flex gap-3 overflow-x-auto">
+              {(menu || []).filter((p) => p.is_featured).map((p) => <button key={p.slug} className="min-w-[10rem] rounded-2xl bg-white p-4 text-left" onClick={() => { setDetail(p); setQty(1); }}><span className="text-4xl">{icons[p.categories.name]}</span><br />{p.name}<br /><b>{tzs(p.price)}</b></button>)}
+            </div>
+            <p className="mt-4 rounded-2xl bg-gold/20 p-4">Sample offer: ask about our weekend family platter.</p>
+          </section>
+        </>
+      )}
       {detail && (
         <div role="dialog" aria-modal="true" aria-label={detail.name} className="fixed inset-0 z-10 flex items-end justify-center bg-black/60 sm:items-center">
           <div className="max-h-full w-full max-w-md overflow-y-auto rounded-t-3xl bg-white p-6">
@@ -153,12 +165,16 @@ function App() {
           {error && <p role="alert" className="mt-3 text-red-600">{error}</p>}
         </aside>
       </main>
-      <section className="mx-auto grid max-w-5xl gap-4 p-5 sm:grid-cols-3">
-        <div><h2 className="font-semibold">Why us</h2><p>Order on WhatsApp, no app to install. Delivery or pickup.</p></div>
-        <div><h2 className="font-semibold">Sample reviews</h2><p>“Ordering took two minutes.” (sample)</p><p>“The pilau arrived hot.” (sample)</p></div>
-        <div id="contact"><h2 className="font-semibold">Contact</h2><p>Dar es Salaam. Message us on WhatsApp.</p></div>
-      </section>
-      <footer className="p-6 text-center text-sm text-muted">Tasty Restaurant demo. <a href="#admin" className="underline">Admin</a></footer>
+      {!isOrderPage && (
+        <>
+          <section className="mx-auto grid max-w-5xl gap-4 p-5 sm:grid-cols-3">
+            <div><h2 className="font-semibold">Why us</h2><p>Order on WhatsApp, no app to install. Delivery or pickup.</p></div>
+            <div><h2 className="font-semibold">Sample reviews</h2><p>“Ordering took two minutes.” (sample)</p><p>“The pilau arrived hot.” (sample)</p></div>
+            <div id="contact"><h2 className="font-semibold">Contact</h2><p>Dar es Salaam. Message us on WhatsApp.</p></div>
+          </section>
+          <footer className="p-6 text-center text-sm text-muted">Tasty Restaurant demo. <a href="#admin" className="underline">Admin</a></footer>
+        </>
+      )}
     </>
   );
 }

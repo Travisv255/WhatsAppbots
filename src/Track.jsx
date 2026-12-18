@@ -18,7 +18,6 @@ export default function Track() {
   }
   return (
     <main className="mx-auto max-w-md space-y-3 p-6">
-      <a href="#" className="underline">Back to menu</a>
       <h1 className="text-2xl font-semibold">Track your order</h1>
       <form onSubmit={find} className="space-y-3">
         <input required placeholder="Order number, e.g. TR-10025" value={number} onChange={(e) => setNumber(e.target.value)} />
