@@ -70,10 +70,14 @@ function App() {
   return (
     <>
       {isOrderPage ? (
-        <header className="bg-ink px-5 py-6 text-white">
-          <div className="mx-auto max-w-5xl">
-            <p className="font-semibold text-gold">Tasty Restaurant</p>
-            <h1 className="mt-2 text-3xl font-semibold">Order food</h1>
+        <header className="bg-gradient-to-br from-ink via-ink to-neutral-800 px-5 py-7 text-white sm:px-8 sm:py-10">
+          <div className="mx-auto max-w-6xl">
+            <div className="flex items-center justify-between gap-4">
+              <p className="font-semibold text-gold">Tasty Restaurant</p>
+              <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-medium">WhatsApp order</span>
+            </div>
+            <h1 className="mt-6 text-3xl font-semibold tracking-tight sm:text-4xl">Choose your favourite meal</h1>
+            <p className="mt-2 max-w-lg text-sm text-white/70 sm:text-base">Pick your dishes, add them to your order, then confirm your delivery details.</p>
           </div>
         </header>
       ) : (
@@ -111,34 +115,39 @@ function App() {
           </div>
         </div>
       )}
-      <main id="menu" className="mx-auto grid max-w-5xl gap-8 p-5 lg:grid-cols-[1fr_360px]">
+      <main id="menu" className={`mx-auto grid gap-6 p-4 sm:p-6 ${isOrderPage ? "max-w-6xl lg:grid-cols-[minmax(0,1fr)_380px]" : "max-w-5xl gap-8 lg:grid-cols-[1fr_360px]"}`}>
         <section>
-          <div className="mb-4 flex gap-2 overflow-x-auto">
+          {isOrderPage && <h2 className="mb-1 text-xl font-semibold">Our menu</h2>}
+          {isOrderPage && <p className="mb-4 text-sm text-muted">Tap a meal to see details or add it straight to your order.</p>}
+          <div className="mb-5 flex gap-2 overflow-x-auto pb-1">
             {["All", ...Object.keys(icons)].map((c) => (
-              <button key={c} onClick={() => setCat(c)} className={`whitespace-nowrap rounded-full border px-4 py-2 ${cat === c ? "border-gold bg-gold/20" : "bg-white"}`}>{c}</button>
+              <button key={c} onClick={() => setCat(c)} className={`whitespace-nowrap rounded-full border px-4 py-2 text-sm font-medium transition ${cat === c ? "border-ink bg-ink text-white shadow-sm" : "border-neutral-200 bg-white text-ink"}`}>{c}</button>
             ))}
           </div>
           {!menu && !error && <p className="animate-pulse text-muted">Loading menu…</p>}
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className={`grid gap-4 ${isOrderPage ? "sm:grid-cols-2 xl:grid-cols-3" : "sm:grid-cols-2"}`}>
             {(menu || []).filter((p) => cat === "All" || p.categories.name === cat).map((p) => (
-              <article key={p.slug} className="min-w-0 overflow-hidden rounded-2xl bg-white">
-                <div className="grid h-36 place-items-center bg-neutral-200 text-6xl">
-                  {p.image_url ? <img src={p.image_url} alt={p.name} className="h-36 w-full object-cover" /> : icons[p.categories.name]}
+              <article key={p.slug} className={`min-w-0 overflow-hidden rounded-3xl border border-neutral-100 bg-white shadow-sm ${isOrderPage ? "flex sm:block" : ""}`}>
+                <div className={`grid shrink-0 place-items-center bg-gradient-to-br from-neutral-100 to-neutral-200 text-5xl ${isOrderPage ? "h-28 w-28 sm:h-40 sm:w-full" : "h-36 w-full"}`}>
+                  {p.image_url ? <img src={p.image_url} alt={p.name} className={`h-full w-full object-cover ${isOrderPage ? "sm:h-40" : "h-36"}`} /> : icons[p.categories.name]}
                 </div>
-                <div className="p-4">
-                  <h2><button className="font-semibold underline" onClick={() => { setDetail(p); setQty(1); }}>{p.name}</button></h2>
-                  <p className="text-sm text-muted">{p.description}</p>
-                  <div className="mt-3 flex items-center justify-between gap-3">
+                <div className={`min-w-0 flex-1 p-4 ${isOrderPage ? "sm:p-5" : ""}`}>
+                  <h2><button className="text-left font-semibold hover:underline" onClick={() => { setDetail(p); setQty(1); }}>{p.name}</button></h2>
+                  <p className="mt-1 line-clamp-2 text-sm text-muted">{p.description}</p>
+                  <div className="mt-4 flex items-center justify-between gap-3">
                     <b>{tzs(p.price)}</b>
-                    <button className={btn} onClick={() => add(p.slug, 1)}>Add to cart</button>
+                    <button className={`${btn} px-4 py-2 text-sm`} onClick={() => add(p.slug, 1)}>Add</button>
                   </div>
                 </div>
               </article>
             ))}
           </div>
         </section>
-        <aside>
-          <h2 className="mb-3 text-xl font-semibold">Your order</h2>
+        <aside className={isOrderPage ? "rounded-3xl bg-white p-5 shadow-sm lg:sticky lg:top-5 lg:self-start" : ""}>
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-xl font-semibold">Your order</h2>
+            {lines.length > 0 && <span className="rounded-full bg-gold/20 px-3 py-1 text-sm font-semibold">{lines.reduce((s, p) => s + cart[p.slug], 0)} items</span>}
+          </div>
           {!lines.length && <p className="text-muted">Your cart is empty. Add a dish to start.</p>}
           {lines.map((p) => (
             <div key={p.slug} className="mb-2 flex items-center gap-3">
