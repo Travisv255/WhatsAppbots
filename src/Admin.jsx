@@ -27,7 +27,16 @@ export default function Admin() {
         body: JSON.stringify(Object.fromEntries(f)),
       });
       if (!r.ok) {
-        setMsg("Wrong email or password.");
+        const response = await r.json().catch(() => null);
+        if (response?.error_code === "email_not_confirmed") {
+          setMsg("This email is not confirmed. Confirm the user in Supabase Authentication → Users.");
+        } else if (response?.error_code === "invalid_credentials") {
+          setMsg("Wrong email or password.");
+        } else if (r.status === 429) {
+          setMsg("Too many login attempts. Wait a moment and try again.");
+        } else {
+          setMsg(response?.msg || "Login failed. Check your Supabase configuration.");
+        }
         return;
       }
       setToken((await r.json()).access_token);
